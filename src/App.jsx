@@ -63,6 +63,15 @@ function ResetIcon() {
 export default function App() {
   const dayNumber = useMemo(() => getDayNumber(), []);
   const answer = useMemo(() => getTodaysAnswer(), []);
+  const dateLabel = useMemo(
+    () =>
+      new Date().toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+    [],
+  );
 
   const [guesses, setGuesses] = useState([]);
   const [statuses, setStatuses] = useState([]);
@@ -327,8 +336,13 @@ export default function App() {
 
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-4 flex flex-col items-center gap-6">
         <div className="flex w-full justify-between gap-2">
-          <div className="text-sm tracking-wide text-zinc-600 dark:text-zinc-400 uppercase">
-            Puzzle #{dayNumber}
+          <div className="text-left">
+            <div className="text-sm tracking-wide text-zinc-600 dark:text-zinc-400 uppercase">
+              Puzzle #{dayNumber}
+            </div>
+            <div className="text-xs text-zinc-500 dark:text-zinc-500">
+              {dateLabel}
+            </div>
           </div>
           <button
             onClick={() => setShowLeaderboard(true)}
