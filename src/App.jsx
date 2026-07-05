@@ -65,8 +65,8 @@ function ResetIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      width="18"
-      height="18"
+      width="20"
+      height="20"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -339,7 +339,7 @@ export default function App() {
               value={name}
               onChange={handleNameChange}
               placeholder="Your name"
-              className="w-28 sm:w-40 px-2 py-1 text-sm rounded border border-zinc-300 dark:border-zinc-700 bg-transparent focus:outline-none focus:ring-2 focus:ring-correct"
+              className="w-28 sm:w-40 px-2 py-1.5 text-sm rounded border border-zinc-300 dark:border-zinc-700 bg-transparent focus:outline-none focus:ring-2 focus:ring-correct"
               maxLength={20}
             />
             <button
