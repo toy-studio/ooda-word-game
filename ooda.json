@@ -1,0 +1,12 @@
+{
+  "slug": "word-game",
+  "name": "Word Game",
+  "description": "Wordle-style daily word game: guess the five-letter word in six tries, with on-screen and physical keyboard input, color-coded letter scoring, localStorage persistence, and a daily leaderboard. Built with React, Vite, and Tailwind CSS.",
+  "tags": [
+    "word-game",
+    "wordle",
+    "react",
+    "game",
+    "puzzle"
+  ]
+}

@@ -48,6 +48,15 @@ export function saveGameState(dayNumber, state) {
   write(STATE_PREFIX + dayNumber, state)
 }
 
+// Clears saved progress for a day so the board starts fresh on next load.
+export function clearGameState(dayNumber) {
+  try {
+    localStorage.removeItem(STATE_PREFIX + dayNumber)
+  } catch {
+    // ignore
+  }
+}
+
 // --- Leaderboard ---
 
 export function getLeaderboard() {

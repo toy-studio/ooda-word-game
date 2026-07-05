@@ -14,12 +14,32 @@ import {
 import {
   loadGameState,
   saveGameState,
+  clearGameState,
   getPlayerName,
   setPlayerName,
   addLeaderboardEntry,
 } from './storage.js'
 
 const EMOJI = { correct: '🟩', present: '🟨', absent: '⬛' }
+
+function ResetIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  )
+}
 
 export default function App() {
   const dayNumber = useMemo(() => getDayNumber(), [])
@@ -136,6 +156,26 @@ export default function App() {
     statuses,
   ])
 
+  // Resets the board back to a fresh game for today. The leaderboard is left
+  // untouched — only this device's in-progress/finished board is cleared.
+  const resetBoard = useCallback(() => {
+    if (guesses.length > 0 && gameStatus === 'playing') {
+      const ok = window.confirm(
+        'Reset the board? Your current guesses will be cleared.',
+      )
+      if (!ok) return
+    }
+    setGuesses([])
+    setStatuses([])
+    setCurrent('')
+    setGameStatus('playing')
+    setKeyStatuses({})
+    setErrorRow(null)
+    setShowResult(false)
+    startedAtRef.current = null
+    clearGameState(dayNumber)
+  }, [dayNumber, gameStatus, guesses.length])
+
   const handleKey = useCallback(
     (key) => {
       if (gameStatus !== 'playing') return
@@ -225,24 +265,35 @@ export default function App() {
   return (
     <div className="min-h-full bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white flex flex-col">
       <header className="border-b border-zinc-200 dark:border-zinc-800">
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="w-40">
+        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight whitespace-nowrap">
+            Word Game
+          </h1>
+          <div className="flex items-center gap-2 min-w-0">
             <input
               value={name}
               onChange={handleNameChange}
               placeholder="Your name"
-              className="w-full px-2 py-1 text-sm rounded border border-zinc-300 dark:border-zinc-700 bg-transparent focus:outline-none focus:ring-2 focus:ring-correct"
+              className="w-28 sm:w-40 px-2 py-1 text-sm rounded border border-zinc-300 dark:border-zinc-700 bg-transparent focus:outline-none focus:ring-2 focus:ring-correct"
               maxLength={20}
             />
-          </div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Word Game</h1>
-          <div className="w-40 text-right text-xs text-zinc-500 dark:text-zinc-400">
-            Puzzle #{dayNumber}
+            <button
+              onClick={resetBoard}
+              title="Reset board"
+              aria-label="Reset board"
+              className="shrink-0 p-1.5 rounded border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-correct"
+            >
+              <ResetIcon />
+            </button>
           </div>
         </div>
       </header>
 
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-6 flex flex-col items-center gap-6">
+        <div className="text-xs font-medium tracking-wide text-zinc-500 dark:text-zinc-400 uppercase">
+          Puzzle #{dayNumber}
+        </div>
+
         {toast && (
           <div className="fixed top-20 left-1/2 -translate-x-1/2 z-20 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-4 py-2 rounded font-semibold text-sm shadow-lg">
             {toast}
@@ -323,12 +374,20 @@ export default function App() {
               </div>
             )}
 
-            <button
-              onClick={handleShare}
-              className="w-full mb-5 py-2.5 rounded-lg bg-correct text-white font-semibold"
-            >
-              {copied ? 'Copied to clipboard!' : 'Share result'}
-            </button>
+            <div className="flex gap-2 mb-5">
+              <button
+                onClick={handleShare}
+                className="flex-1 py-2.5 rounded-lg bg-correct text-white font-semibold"
+              >
+                {copied ? 'Copied to clipboard!' : 'Share result'}
+              </button>
+              <button
+                onClick={resetBoard}
+                className="shrink-0 px-4 py-2.5 rounded-lg border border-zinc-300 dark:border-zinc-600 font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-700"
+              >
+                Play again
+              </button>
+            </div>
 
             <Leaderboard dayNumber={dayNumber} refreshKey={leaderboardKey} />
           </div>
